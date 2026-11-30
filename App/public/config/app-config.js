@@ -386,7 +386,8 @@ const ConfigHelper = {
                 'reports', // Relatórios: visão geral, propostas × financeiro, eventos, clientes, compras - EXCLUSIVO PREMIUM
                 'proposalLink', // Link rastreado da proposta (avisa quando o cliente abre) - EXCLUSIVO PREMIUM
                 'contracts', // Contrato com assinatura eletrônica - EXCLUSIVO PREMIUM
-                'team' // Equipe: outras pessoas na mesma conta, com perfil - EXCLUSIVO PREMIUM
+                'team', // Equipe: outras pessoas na mesma conta, com perfil - EXCLUSIVO PREMIUM
+                'checklist' // Checklist do evento: separar, carregar e conferir na volta - EXCLUSIVO PREMIUM
             ]
         };
 
@@ -417,7 +418,8 @@ const ConfigHelper = {
             'reports',
             'proposalLink',
             'contracts',
-            'team'
+            'team',
+            'checklist'
         ];
 
         return allPremiumFeatures.filter(feature => !this.hasFeatureAccess(feature));

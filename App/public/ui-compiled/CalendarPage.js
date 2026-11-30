@@ -95,6 +95,22 @@ function CalendarPage() {
     return m;
   }, [tarefas]);
 
+  // 📋 Checklist do evento (nov/2026): andamento de cada evento fechado, para o selo
+  const [ckls, setCkls] = React.useState(() => new Map());
+  React.useEffect(() => {
+    if (!window.Checklist || !window.Checklist.resumos) return undefined;
+    let vivo = true;
+    const ler = forcar => window.Checklist.resumos(null, forcar).then(m => { if (vivo) setCkls(m); }).catch(() => {});
+    if (propostas.length) ler(false);
+    const mudou = () => ler(true);
+    window.addEventListener('checklist-mudou', mudou);
+    return () => { vivo = false; window.removeEventListener('checklist-mudou', mudou); };
+  }, [propostas.length]);
+  const seloChecklist = p => {
+    const a = window.Checklist && window.Checklist.andamento ? window.Checklist.andamento(ckls.get(p.id)) : null;
+    return a ? h('span', { className: 'ckl-selo' + (a.ok ? ' ok' : ''), 'data-testid': 'agenda-checklist-selo' }, a.texto) : null;
+  };
+
   const carregandoRef = React.useRef(false);
   const carregar = React.useCallback(async () => {
     const pm = window.PrecificacaoAPI?.proposalManager;
@@ -188,7 +204,7 @@ function CalendarPage() {
     h('div', { className: 'min-w-0 flex-1' },
       h('div', { className: 'flex flex-wrap items-center gap-2 mb-1' },
         mostrarData && h('span', { className: 'text-xs font-bold text-gray-700' }, '📅 ' + fmtDia(p._dia)),
-        badge(p._tipo)),
+        badge(p._tipo), p._tipo === 'fechada' && seloChecklist(p)),
       h('div', { className: 'font-semibold text-gray-900 break-words' }, nomeProposta(p)),
       h('div', { className: 'text-xs text-gray-600 mt-0.5 break-words' },
         [p.clientName && '👤 ' + p.clientName, p.guests ? '👥 ' + p.guests + ' convidados' : null, p.eventLocation && '📍 ' + p.eventLocation].filter(Boolean).join('  ·  ')),
@@ -200,6 +216,13 @@ function CalendarPage() {
       title: 'Salvar na agenda do celular ou no Google Agenda',
       className: 'shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
     }, '📅 Agenda'),
+    p._tipo === 'fechada' && window.Checklist && h('button', {
+      // 📋 O que separar, carregar e conferir na volta
+      onClick: () => window.Checklist.abrir({ proposal: p }),
+      title: 'Checklist do evento: o que separar, carregar e conferir na volta',
+      'data-testid': 'agenda-checklist',
+      className: 'shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
+    }, '📋 Checklist'),
     window.ProposalPreview && h('button', {
       onClick: () => setPreviewId(p.id),
       className: 'shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100'

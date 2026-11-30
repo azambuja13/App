@@ -11,10 +11,11 @@ const h = React.createElement;
 
 // Mesma tabela da API (src/utils/teamRoles.js); a API manda a versão atual em /api/team/me
 const PERFIS = {
-  gerente: { label: 'Gerente', areas: { clientes: 'rw', propostas: 'rw', eventos: 'rw', cardapios: 'rw', catalogo: 'rw', estoque: 'rw', vendas: 'rw', financeiro: 'rw', relatorios: 'rw', empresa: 'rw' } },
-  comercial: { label: 'Comercial', areas: { clientes: 'rw', propostas: 'rw', eventos: 'rw', cardapios: 'rw', catalogo: 'r', empresa: 'r' } },
-  cozinha: { label: 'Cozinha', areas: { eventos: 'r', propostas: 'r', cardapios: 'rw', catalogo: 'rw', estoque: 'rw', vendas: 'rw', empresa: 'r' } },
-  financeiro: { label: 'Financeiro', areas: { financeiro: 'rw', relatorios: 'r', propostas: 'r', clientes: 'r', eventos: 'r', cardapios: 'r', catalogo: 'r', estoque: 'r', vendas: 'r', empresa: 'r' } }
+  gerente: { label: 'Gerente', areas: { clientes: 'rw', propostas: 'rw', eventos: 'rw', checklist: 'rw', cardapios: 'rw', catalogo: 'rw', estoque: 'rw', vendas: 'rw', financeiro: 'rw', relatorios: 'rw', empresa: 'rw' } },
+  comercial: { label: 'Comercial', areas: { clientes: 'rw', propostas: 'rw', eventos: 'rw', checklist: 'rw', cardapios: 'rw', catalogo: 'r', empresa: 'r' } },
+  // semValores: custos, preços, margem e lucro não aparecem para o perfil (utils/sem-valores.js); a API não manda os de proposta
+  cozinha: { label: 'Cozinha', semValores: true, areas: { eventos: 'r', checklist: 'rw', propostas: 'r', cardapios: 'rw', catalogo: 'rw', estoque: 'rw', vendas: 'rw', empresa: 'r' } },
+  financeiro: { label: 'Financeiro', areas: { financeiro: 'rw', relatorios: 'r', propostas: 'r', clientes: 'r', eventos: 'r', checklist: 'r', cardapios: 'r', catalogo: 'r', estoque: 'r', vendas: 'r', empresa: 'r' } }
 };
 // Aba do app → área
 const ABA_AREA = {
@@ -43,7 +44,7 @@ function membro() {
   if (!t) { atual = null; return null; }
   if (!atual || atual.id !== t.id || atual.role !== t.role) {
     const p = PERFIS[t.role] || { label: t.role, areas: {} };
-    atual = { id: t.id, name: t.name, role: t.role, label: p.label, areas: { ...p.areas } };
+    atual = { id: t.id, name: t.name, role: t.role, label: p.label, areas: { ...p.areas }, semValores: !!p.semValores };
   }
   return atual;
 }
@@ -77,7 +78,8 @@ async function atualizar() {
   try {
     const r = await api.request('/api/team/me', { noDedupe: true });
     const m = r && r.data && r.data.member;
-    if (m) atual = { id: m.id, name: m.name, role: m.role, label: m.label, areas: m.areas || {} };
+    // API antiga não manda semValores: vale a tabela local
+    if (m) atual = { id: m.id, name: m.name, role: m.role, label: m.label, areas: m.areas || {}, semValores: m.semValores != null ? !!m.semValores : !!(PERFIS[m.role] || {}).semValores };
   } catch (e) { /* sem internet: fica a tabela local */ }
   aplicarCss();
 }
@@ -85,6 +87,7 @@ async function atualizar() {
 window.Equipe = {
   PERFIS, membro, podeVer, podeAlterar, primeiraAba, atualizar,
   souDono: () => !membro(),
+  semValores: () => { const m = membro(); return !!(m && m.semValores); },
   rotulo: () => { const m = membro(); return m ? `${m.name || 'Equipe'} · ${m.label}` : ''; }
 };
 aplicarCss();

@@ -439,7 +439,7 @@ function IngredientsDatabase({
           clearInterval(pollInterval);
           setUpdatingPrices(false);
           setPriceUpdateProgress(null);
-          alert(`✅ ${data.message}\n\n📊 Estatísticas:\n✓ Atualizados: ${data.stats.updated}\n⏭️ Pulados: ${data.stats.skipped}\n❌ Erros: ${data.stats.failed}\n💰 Custo: R$ ${data.stats.estimatedCostBRL}`);
+          (window.AvisoRapido && window.AvisoRapido.aoRecarregar ? window.AvisoRapido.aoRecarregar : alert)(`✅ ${data.message}\n\n📊 Estatísticas:\n✓ Atualizados: ${data.stats.updated}\n⏭️ Pulados: ${data.stats.skipped}\n❌ Erros: ${data.stats.failed}\n💰 Custo: R$ ${data.stats.estimatedCostBRL}`);
           window.location.reload();
         } else if (data.status === 'error') {
           clearInterval(pollInterval);
@@ -528,7 +528,7 @@ function IngredientsDatabase({
             setUpdatingPrices(false);
             setPriceUpdateProgress(null);
             if (data.success) {
-              alert(`✅ ${data.message}\n\n📊 Estatísticas:\n✓ Atualizados: ${data.stats.updated}\n⏭️ Pulados: ${data.stats.skipped}\n❌ Erros: ${data.stats.failed}\n💰 Custo: R$ ${data.stats.estimatedCostBRL}`);
+              (window.AvisoRapido && window.AvisoRapido.aoRecarregar ? window.AvisoRapido.aoRecarregar : alert)(`✅ ${data.message}\n\n📊 Estatísticas:\n✓ Atualizados: ${data.stats.updated}\n⏭️ Pulados: ${data.stats.skipped}\n❌ Erros: ${data.stats.failed}\n💰 Custo: R$ ${data.stats.estimatedCostBRL}`);
               window.location.reload();
             }
           });

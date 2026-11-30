@@ -2383,11 +2383,16 @@ async function initializeApp(licenseKey) {
                 const phase2Start = performance.now();
                 console.log('🔄 Phase 2: Iniciando carregamento de dados...');
 
-                Promise.all([
+                // 🐛 nov/2026: uma leitura recusada (pessoa da equipe sem acesso a clientes, por exemplo) fazia o
+                // aviso "terminou" sair antes de os ingredientes chegarem, e a tela ficava sem ingrediente
+                // nenhum até recarregar. Agora cada leitura falha sozinha e o aviso espera todas.
+                const semAcesso = aba => { try { return !!(window.Equipe && window.Equipe.podeVer && !window.Equipe.podeVer(aba)); } catch (e) { return false; } };
+                const tolerar = lista => lista.map(pr => Promise.resolve(pr).catch(e => { console.warn('⚠️ Phase 2: uma das leituras falhou (não crítico):', e && e.message); }));
+                Promise.all(tolerar([
                     ingredientManager.loadIngredients().then(() => console.log(`✅ Phase 2: Ingredientes carregados em ${(performance.now() - phase2Start).toFixed(0)}ms`)),
                     dishManager.loadDishes().then(() => console.log(`✅ Phase 2: Pratos carregados em ${(performance.now() - phase2Start).toFixed(0)}ms`)),
                     savedMenusManager.loadMenus().then(() => console.log(`✅ Phase 2: Cardápios carregados em ${(performance.now() - phase2Start).toFixed(0)}ms`)),
-                    clientManager.loadClients().then(() => console.log(`✅ Phase 2: Clientes carregados em ${(performance.now() - phase2Start).toFixed(0)}ms`)),
+                    semAcesso('clients') ? null : clientManager.loadClients().then(() => console.log(`✅ Phase 2: Clientes carregados em ${(performance.now() - phase2Start).toFixed(0)}ms`)),
                     proposalManager.loadProposals().then(() => console.log(`✅ Phase 2: Propostas carregadas em ${(performance.now() - phase2Start).toFixed(0)}ms`)),
                     api.request('/api/company/whatsapp').then(data => {
                         if (data.success && data.data) {
@@ -2407,7 +2412,7 @@ async function initializeApp(licenseKey) {
                         window.userSettings = null;
                         console.log(`⚠️ Phase 2: Configurações não disponíveis`);
                     })
-                ]).then(() => {
+                ])).then(() => {
                     const phase2Time = performance.now() - phase2Start;
                     console.log(`🎯 Phase 2: COMPLETA em ${phase2Time.toFixed(0)}ms`);
 

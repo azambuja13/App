@@ -13,6 +13,9 @@ var CATS = { entrada: 'Entrada', principal: 'Principal', acompanhamento: 'Acompa
 var MIL = ['kg', 'l', 'lt', 'litro', 'litros'];
 
 function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+// 🙈 Perfil que não vê valores (Cozinha): a ficha sai só com a receita (ingredientes, quantidades, preparo)
+function semV() { try { return !!(window.Equipe && window.Equipe.semValores && window.Equipe.semValores()); } catch (e) { return false; } }
+var SO_VALOR = /custo|pre[çc]o|cmv/i;
 function brl(v) { return 'R$ ' + num(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtN(v, max) { return num(v).toLocaleString('pt-BR', { maximumFractionDigits: max == null ? 3 : max }); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -78,6 +81,18 @@ function precoCmv(dish) {
 }
 
 function html(dish) {
+  var h = htmlCompleto(dish);
+  if (!semV()) return h;
+  // sem as colunas de custo e sem a linha de total
+  var d = new DOMParser().parseFromString(h, 'text/html');
+  var t = d.querySelector('table');
+  if (t) {
+    Array.prototype.forEach.call(t.querySelectorAll('tr'), function (tr) { var c = tr.children; if (c.length >= 4) { tr.removeChild(c[3]); tr.removeChild(c[2]); } });
+    var f = t.querySelector('tfoot'); if (f) f.parentNode.removeChild(f);
+  }
+  return '<!DOCTYPE html>' + d.documentElement.outerHTML;
+}
+function htmlCompleto(dish) {
   var ls = linhas(dish);
   var soma = ls.reduce(function (a, l) { return a + l.total; }, 0);
   var custo = num(dish.totalCost) || soma;
@@ -91,6 +106,7 @@ function html(dish) {
   if (servings > 0) { info.push(['Rendimento', fmtN(servings) + (servings === 1 ? ' porção' : ' porções')]); info.push(['Custo por porção', brl(custo / servings)]); }
   var cmv = precoCmv(dish);
   if (cmv) { info.push(['Preço sugerido (por ' + cmv.base + ')', brl(cmv.preco)]); info.push(['CMV (custo ÷ preço)', cmv.texto]); }
+  if (semV()) info = info.filter(function (x) { return !SO_VALOR.test(x[0]); });
   var agora = new Date();
   return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">' +
     '<title>Ficha Técnica - ' + esc(dish.name) + '</title><style>' +
@@ -162,6 +178,8 @@ function pdf(dish) {
   if (servings > 0) { info.push(['RENDIMENTO', fmtN(servings) + (servings === 1 ? ' porção' : ' porções')]); info.push(['CUSTO POR PORÇÃO', brl(custo / servings)]); }
   var cmvP = precoCmv(dish);
   if (cmvP) { info.push(['PREÇO SUGERIDO (POR ' + cmvP.base.toUpperCase() + ')', brl(cmvP.preco)]); info.push(['CMV (CUSTO ÷ PREÇO)', cmvP.texto]); }
+  var sv = semV();
+  if (sv) info = info.filter(function (x) { return !SO_VALOR.test(x[0]); });
   var bw = (LW - 4) / 2, bh = 13;
   info.forEach(function (x, k) {
     var col = k % 2, x0 = M + col * (bw + 4);
@@ -186,8 +204,7 @@ function pdf(dish) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(255, 255, 255);
     doc.text('Ingrediente', M + 2, Y + 4.8);
     doc.text('Quantidade', M + LW * 0.38, Y + 4.8, { align: 'center' });
-    doc.text('Custo unit.', cx[2] - 2, Y + 4.8, { align: 'right' });
-    doc.text('Custo', cx[3] - 2, Y + 4.8, { align: 'right' });
+    if (!sv) { doc.text('Custo unit.', cx[2] - 2, Y + 4.8, { align: 'right' }); doc.text('Custo', cx[3] - 2, Y + 4.8, { align: 'right' }); }
     Y += 7;
   };
   head();
@@ -201,13 +218,12 @@ function pdf(dish) {
     doc.setTextColor(tinta[0], tinta[1], tinta[2]); doc.text(nl, M + 2, Y + 4.3);
     doc.setFont('helvetica', 'normal');
     doc.text(limpa(l.qtd), M + LW * 0.38, Y + 4.3, { align: 'center' });
-    doc.text(limpa(l.custoUnit), cx[2] - 2, Y + 4.3, { align: 'right' });
-    doc.setFont('helvetica', 'bold'); doc.text(brl(l.total), cx[3] - 2, Y + 4.3, { align: 'right' });
+    if (!sv) { doc.text(limpa(l.custoUnit), cx[2] - 2, Y + 4.3, { align: 'right' }); doc.setFont('helvetica', 'bold'); doc.text(brl(l.total), cx[3] - 2, Y + 4.3, { align: 'right' }); }
     doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.2); doc.line(M, Y + rh, W - M, Y + rh);
     Y += rh;
   });
   if (!ls.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(148, 163, 184); doc.text('Nenhum ingrediente cadastrado', W / 2, Y + 5, { align: 'center' }); Y += 8; }
-  else {
+  else if (!sv) {
     cabe(8); doc.setFillColor(239, 246, 255); doc.rect(M, Y, LW, 7, 'F');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(azul[0], azul[1], azul[2]);
     doc.text('Total', M + 2, Y + 4.8); doc.text(brl(soma), cx[3] - 2, Y + 4.8, { align: 'right' }); Y += 7;

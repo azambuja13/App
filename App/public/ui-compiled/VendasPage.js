@@ -716,14 +716,19 @@ function VendasPage() {
   useEffect(() => { if (nFila > 0 && fila.length < nFila) carregar(); setNFila(fila.length); }, [fila.length]);
   const saldos = useMemo(() => saldosComFila(itens, fila), [itens, fila]);
   const falhas = useMemo(() => lsGet('stk_falhas_v1', []), [fila]);
+  // 🙈 Perfil que não vê valores (Cozinha): aqui o preço de venda aparece, para cobrar o cliente;
+  // custo, margem e lucro somem (utils/sem-valores.js) e o Resumo (faturamento e lucro) não entra.
+  const semValores = !!(window.Equipe && window.Equipe.semValores && window.Equipe.semValores());
+  const abas = semValores ? ABAS.filter(a => a[0] !== 'resumo') : ABAS;
+  useEffect(() => { if (semValores && aba === 'resumo') setAba('vender'); }, [semValores, aba]);
   if (!premium) return h('div', { className: 'vnd card' }, h('h2', { style: { fontSize: 20, fontWeight: 800 } }, '🧾 Vendas'), h('p', { className: 'muted' }, 'A venda de pratos (PDV, pedidos, impressão e estoque de prontos) é do plano PREMIUM.'));
-  return h('div', { className: 'vnd' },
+  return h('div', { className: 'vnd', 'data-valores': 'venda' },
     h('div', { className: 'card' },
       h('div', { className: 'vnd-head', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10 } },
         h('div', { style: { minWidth: 0 } }, h('h2', { style: { fontSize: 22, fontWeight: 800, margin: 0 } }, '🧾 Vendas'),
           h('div', { className: 'muted vnd-desc' }, 'Venda no balcão, pedidos, encomendas e o estoque dos pratos prontos.')),
         h('button', { type: 'button', className: 'btn b-wh', 'aria-label': 'Impressão', onClick: () => setImpressao(true) }, '🖨️', h('span', { className: 'vnd-imp' }, ' Impressão'))),
-      h('div', { className: 'abas', role: 'tablist' }, ABAS.map(([k, ic, n, curto]) => h('button', { key: k, type: 'button', role: 'tab', 'aria-selected': aba === k, 'aria-label': n, className: 'aba' + (aba === k ? ' on' : ''), onClick: () => setAba(k) },
+      h('div', { className: 'abas', role: 'tablist' }, abas.map(([k, ic, n, curto]) => h('button', { key: k, type: 'button', role: 'tab', 'aria-selected': aba === k, 'aria-label': n, className: 'aba' + (aba === k ? ' on' : ''), onClick: () => setAba(k) },
         h('span', { className: 'ic' }, ic), h('span', { className: 'lg' }, ' ' + n), h('span', { className: 'sm' }, curto)))),
       erro && h('div', { className: 'aviso a-ver' }, erro),
       h(Aviso, { aviso }),
@@ -739,7 +744,7 @@ function VendasPage() {
         aba === 'pedidos' && h(Pedidos, { fila, mostrarAviso, onMudou: carregar }),
         aba === 'cardapio' && h(Cardapio, { itens, recarregar: carregar, mostrarAviso }),
         aba === 'prontos' && h(Prontos, { itens, saldos, recarregar: carregar, mostrarAviso }),
-        aba === 'resumo' && h(Resumo, null))),
+        aba === 'resumo' && !semValores && h(Resumo, null))),
     impressao && h(ImpressaoDialog, { onClose: t => { setImpressao(false); if (t) mostrarAviso(t); } }));
 }
 

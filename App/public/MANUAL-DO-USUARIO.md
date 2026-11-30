@@ -9,6 +9,7 @@ As imagens deste manual usam uma empresa e clientes de exemplo.
 
 ## Novidades desta versão
 
+- **Checklist do evento (Premium):** cada evento fechado ganha a lista do que separar, carregar e conferir na volta, com modelos e um link para a equipe marcar pelo celular. Veja o item 5.3.
 - **Pedido em meia folha A4:** em Vendas › Impressão, o formato **Meia A4 · 2 vias lado a lado** põe a via do cliente e a da empresa lado a lado em meia folha (210 × 148 mm).
 - **Lista de compras com as receitas atuais:** ao gerar a lista, o app busca as receitas atuais dos pratos. Antes, um prato editado depois de entrar no cardápio (por exemplo, sem laranja) ainda levava o ingrediente antigo para a lista. Na aba Itens, cada ingrediente mostra de qual prato veio (🍽️).
 - **iPhone mais fácil de usar:** cada aba abre direto no conteúdo. O resumo do evento aparece só nas abas do evento (Eventos, Cardápio, Itens e Apoio), recolhido numa barra com o total; toque nela para abrir. O estoque virou cartões e os números de clientes, pratos e propostas ficam 2 por linha.
@@ -223,6 +224,34 @@ No topo ficam o total de datas fechadas e em negociação do mês e o faturament
 - Se uma proposta aprovada estiver sem data do evento, a Agenda avisa. Edite a proposta e informe a data.
 
 > **Exemplo:** um cliente pergunta se você tem o dia 17 livre. Abra a Agenda e veja a cor do dia 17. Verde: já está fechado. Amarelo: tem uma proposta em negociação para esse dia. Sem cor: o dia está livre.
+
+### 5.3 Checklist do evento (Premium)
+
+Cada evento fechado tem o botão **"📋 Checklist"**, na Agenda e na lista de Propostas. Ele guarda o que tem de ir para o evento e o que tem de voltar.
+
+**A lista nasce sozinha** na primeira vez que você abre:
+
+- **Insumos:** os do cardápio da proposta, na quantidade da lista de compras.
+- **Apoio:** os itens de apoio ativos e com quantidade.
+- **Equipamentos:** os cadastrados em Configurações e ferramentas › Depreciação de equipamentos.
+
+**São três etapas**, cada uma com a contagem do que falta:
+
+1. **Separar:** um toque em cada item que já está separado. "✓ todos" marca o grupo inteiro.
+2. **Carregar:** um toque em cada item que foi para o carro. Carregar um item que não estava separado marca as duas etapas.
+3. **Depois:** em cada equipamento, **Voltou**, **Faltou** ou **Quebrou**. Nos insumos e no apoio, digite quanto sobrou.
+
+Ao lado de cada marcação ficam o nome de quem marcou e a hora. Sem internet, a marcação fica guardada no aparelho e sobe sozinha quando a conexão volta.
+
+**Outros botões:**
+
+- **Editar:** acrescenta, tira ou muda a quantidade dos itens. "Atualizar pelo evento" refaz a parte automática se a proposta mudou; o que você acrescentou e o que já foi marcado ficam.
+- **Modelos:** salve a lista de um evento (equipamentos, apoio e o que você acrescentou) e use nos próximos.
+- **Equipe:** liga um link para a equipe marcar pelo celular, sem senha. Ela diz o nome, vê os itens e as quantidades e marca. Não vê preços nem dados do cliente e não muda a lista. "Trocar o link" faz o link antigo parar de funcionar.
+- **Lançar no estoque:** aparece quando há sobras anotadas de itens que têm controle de estoque.
+
+> **Exemplo:** na sexta você separa a carne e o carvão e marca "Separar". No sábado cedo o ajudante abre o link no celular e marca "Carregar" enquanto põe tudo no carro. No domingo você marca o que voltou, vê que uma caixa térmica faltou e anota 2 kg de picanha que sobraram.
+
 
 ---
 
@@ -1080,6 +1109,7 @@ O pedido é registrado e impresso na hora com um número provisório (ex.: **P-4
 - Envio de propostas em PDF pelo WhatsApp.
 - Estoque de insumos: compras, validade, apoio, inventário, baixa do evento, sobras, perdas, compra sugerida e lançamentos sem internet.
 - Vendas: pratos à venda (marcados no próprio prato) e produtos de revenda, PDV, pedidos e encomendas, impressão do pedido, estoque de pratos prontos, produção sugerida e resumo das vendas.
+- Checklist do evento: o que separar, carregar e conferir na volta, com modelos e link para a equipe marcar.
 
 Recursos que não fazem parte do seu plano aparecem com um cadeado.
 

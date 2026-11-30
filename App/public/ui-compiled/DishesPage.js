@@ -81,6 +81,8 @@ const DishesPage = React.memo(function DishesPage({ guests = 0 } = {}) {
   };
   const handleSaveDish = dish => {
     console.log('Prato salvo:', dish);
+    // nov/2026: se o prato está no cardápio em montagem, a categoria de lá acompanha a que acabou de ser salva
+    try { if (dish && dish.id && dish.category && window.menuManager && window.menuManager.sincronizarCategorias) window.menuManager.sincronizarCategorias([dish]); } catch (e) { /* ignore */ }
     setCurrentView('list');
     setEditingDish(null);
     // Forçar reload da lista

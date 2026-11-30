@@ -27,6 +27,17 @@ function MenuPage({
   // Carregar cardápio
   React.useEffect(() => {
     loadMenu();
+    // nov/2026: ao abrir a aba, a categoria de cada prato do cardápio é conferida com a do cadastro
+    (async () => {
+      try {
+        const mm = window.menuManager;
+        const dm = window.PrecificacaoAPI && window.PrecificacaoAPI.dishManager;
+        if (!mm || !mm.sincronizarCategorias || !dm) return;
+        const pratos = Array.isArray(dm.dishes) && dm.dishes.length ? dm.dishes : (dm.loadDishes ? await dm.loadDishes() : []);
+        const r = await mm.sincronizarCategorias(pratos);
+        if (r && r.mudaram) await loadMenu();
+      } catch (e) { /* sem conexão: fica como está */ }
+    })();
   }, []);
 
   // Recalcular stats sempre que o menu mudar
@@ -242,11 +253,16 @@ function MenuPage({
     try {
       const r = await window.MenuRefresh.atualizarCardapioAtual();
       await loadMenu();
-      alert(window.MenuRefresh.textoResumo(r, 'atual'));
-      // A lista de compras (aba Itens) foi gerada com os pratos antigos: oferecer gerar de novo
-      if (r.mudaram.length && (state.items || []).length > 0 &&
-          confirm('Gerar a lista de compras de novo com os pratos atualizados?\n\nOs itens do evento (aba Itens) serão substituídos.')) {
-        await handleGenerateShoppingList({ jaAtualizado: true });
+      // nov/2026: sem caixa de OK nem pergunta. Se a lista de compras (aba Itens) foi gerada com os pratos
+      // antigos, o aviso traz o botão para gerar de novo; quem não quiser, só segue.
+      const resumoTxt = String(window.MenuRefresh.textoResumo(r, 'atual') || '').replace(/\n{2,}/g, '\n').replace(/^\u2705\s*/, '\u2713 ');
+      if (window.AvisoRapido && r.mudaram.length && (state.items || []).length > 0) {
+        window.AvisoRapido.mostrar(resumoTxt + '\nA lista de compras (aba Itens) ainda é a dos pratos antigos.', {
+          ms: 12000,
+          acao: { rotulo: 'Gerar lista de novo', aoTocar: () => { handleGenerateShoppingList({ jaAtualizado: true }); } }
+        });
+      } else {
+        alert(resumoTxt);
       }
     } catch (error) {
       console.error('Erro ao atualizar pratos do cardápio:', error);

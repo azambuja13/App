@@ -132,6 +132,9 @@ export class MenuManager {
                 menu[existingIndex].dishServings = servings; // DEPRECATED
                 menu[existingIndex].totalWeight = totalWeight;
                 menu[existingIndex].useWeightCalculation = dish.useWeightCalculation !== undefined ? dish.useWeightCalculation : menu[existingIndex].useWeightCalculation || false; // ✅ Atualizar flag de cálculo
+                // nov/2026: nome e categoria também acompanham o prato (a categoria antiga deixava o prato no grupo errado)
+                if (dish.name) menu[existingIndex].dishName = dish.name;
+                if (dish.category) { menu[existingIndex].dishCategory = dish.category; menu[existingIndex].dishType = dish.category; }
                 menu[existingIndex].updatedAt = new Date().toISOString();
             } else {
                 console.log(`➕ [MenuManager] Adicionando novo prato ao cardápio...`);
@@ -368,6 +371,38 @@ export class MenuManager {
      * Limpa todo o cardápio
      * @returns {Promise<Object>} Resultado da operação
      */
+    /**
+     * nov/2026: a categoria guardada no cardápio é uma cópia da do prato. Quem mudava a categoria do prato
+     * depois (de Principal para Entrada, por exemplo) continuava vendo o prato no grupo antigo do cardápio.
+     * Aqui a cópia passa a acompanhar o prato. Só a categoria: custo, ingredientes e porções seguem a regra
+     * de sempre (mudam com "Atualizar pratos").
+     * @param {Array} pratos - pratos atuais (basta id e category)
+     * @returns {Promise<{success: boolean, mudaram: number}>}
+     */
+    async sincronizarCategorias(pratos) {
+        try {
+            if (!Array.isArray(pratos) || !pratos.length) return { success: true, mudaram: 0 };
+            const menu = await this.getMenu();
+            if (!menu.length) return { success: true, mudaram: 0 };
+            const porId = new Map(pratos.filter(p => p && p.id).map(p => [p.id, p]));
+            let mudaram = 0;
+            const novo = menu.map(item => {
+                const p = item && item.dishId ? porId.get(item.dishId) : null;
+                if (!p || !p.category || p.category === item.dishCategory) return item;
+                mudaram++;
+                return { ...item, dishCategory: p.category, dishType: p.category };
+            });
+            if (mudaram) {
+                await this._st().set(this.storageKey, novo);
+                if (typeof window !== 'undefined') window.dispatchEvent(new Event('menu-updated'));
+            }
+            return { success: true, mudaram };
+        } catch (error) {
+            console.error('❌ [MenuManager] Erro ao acertar as categorias do cardápio:', error);
+            return { success: false, mudaram: 0 };
+        }
+    }
+
     async clearMenu() {
         try {
             await this._st().set(this.storageKey, []);

@@ -31,8 +31,11 @@
     some('[data-st="sent"]', '.pa-wa,.pa-link,.pa-contrato,.pa-pix,.pa-editar,.pa-detalhes') +
     some('[data-st="accepted"]', '.pa-agenda,.pa-ver,.pa-wa,.pa-link,.pa-editar,.pa-detalhes') +
     some(':not([data-st="draft"]):not([data-st="sent"]):not([data-st="accepted"])', '.pa-wa,.pa-link,.pa-contrato,.pa-pix,.pa-editar,.pa-detalhes') +
+    // aprovada tem quatro botões (Checklist, Contrato, PIX e ⋮): letra um pouco menor para caberem numa linha
+    f + '[data-st="accepted"] .prop-acoes>div>button{font-size:12px!important;padding:8px 2px!important}' +
     '}' +
-    '@media (max-width:380px){.prop-card .prop-acoes>div>button{font-size:12px!important;padding:8px 3px!important}}';
+    // tela estreita (iPhone SE, Android de 360): na aprovada o PIX do sinal vai para o ⋮
+    '@media (max-width:380px){.prop-card .prop-acoes>div>button{font-size:12px!important;padding:8px 3px!important}' + f + '[data-st="accepted"] .pa-pix{display:none!important}}';
   document.head.appendChild(st);
 })();
 (function() {
@@ -74,6 +77,8 @@ function ProposalList({
   const [linksInfo, setLinksInfo] = React.useState(() => (window.PropostaLinks && window.PropostaLinks._cache) || {});
   React.useEffect(() => {
     if (!window.PropostaLinks || (window.ConfigHelper && typeof window.ConfigHelper.hasFeatureAccess === 'function' && !window.ConfigHelper.hasFeatureAccess('proposalLink'))) return;
+    // perfil que não vê valores (Cozinha): o link da proposta fica fechado para ele no servidor; nem pergunta
+    if (window.Equipe && window.Equipe.semValores && window.Equipe.semValores()) return;
     let vivo = true;
     const ler = force => window.PropostaLinks.resumo(force).then(r => { if (vivo) setLinksInfo(r || {}); });
     ler(false);
@@ -728,7 +733,13 @@ function ProposalCard({
     title: "Salvar na agenda (Calendário do iPhone ou Google Agenda)",
     "data-testid": "agenda-proposta",
     className: "px-3 py-1 bg-white text-green-700 border border-green-300 rounded-lg hover:bg-green-50 text-sm font-medium pa-agenda"
-  }, "\uD83D\uDCC5 Agenda")), /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDCC5 Agenda"), proposal.status === 'accepted' && window.Checklist && /*#__PURE__*/React.createElement("button", {
+    // 📋 Checklist do evento (nov/2026): o que separar, carregar e conferir na volta
+    onClick: () => window.Checklist.abrir({ proposal }),
+    title: "Checklist do evento: o que separar, carregar e conferir na volta",
+    "data-testid": "checklist-proposta",
+    className: "px-3 py-1 bg-white text-indigo-700 border border-indigo-300 rounded-lg hover:bg-indigo-50 text-sm font-medium pa-checklist"
+  }, "\uD83D\uDCCB Checklist")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: onPreview,
