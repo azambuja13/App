@@ -56,8 +56,15 @@ const CostsSummary = React.memo(function CostsSummary({
   proteinSafetyCost = 0,  // quanto ela somou na comida (já incluído nos totais)
   prepFee = 0,            // insumos do cliente: taxa de preparo (entra no preço)
   clientSupplyOn = false, // insumos do cliente: há algo que o cliente compra/traz
-  clientSupplyCost = 0    // insumos do cliente: custo que saiu do evento (informativo)
+  clientSupplyCost = 0,   // insumos do cliente: custo que saiu do evento (informativo)
+  detalhesRecolhiveis = false // celular (dez/2026): as linhas de custo abrem e fecham tocando no título
 }) {
+  // Celular: a lista linha a linha (categorias, apoio, mão de obra, transporte…) tomava a tela inteira antes dos
+  // totais. Fica recolhida atrás do título "Resumo Financeiro"; os totais continuam à vista. Abrir ou fechar fica
+  // lembrado no aparelho. No painel do computador (sem a propriedade) nada muda.
+  const [detAbertos, setDetAbertos] = useState(() => { try { return localStorage.getItem('ui_resumo_detalhes') === '1'; } catch (e) { return false; } });
+  const alternarDet = () => setDetAbertos(v => { const n = !v; try { localStorage.setItem('ui_resumo_detalhes', n ? '1' : '0'); } catch (e) {} return n; });
+  const detVisiveis = !detalhesRecolhiveis || detAbertos;
   // ✅ Verificar se tem margem do cardápio
   const hasMargin = menuMarginAmount > 0;
   const pricePerPersonWithMargin = guests > 0 ? totalWithMargin / guests : 0;
@@ -135,7 +142,18 @@ const CostsSummary = React.memo(function CostsSummary({
   });
   return /*#__PURE__*/React.createElement("div", {
     className: "p-6 bg-gradient-to-br from-gray-50 to-orange-50"
-  }, /*#__PURE__*/React.createElement("h3", {
+  }, detalhesRecolhiveis && /*#__PURE__*/React.createElement("style", null, ".cs-det-tit{cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:40px;font-size:17px;white-space:nowrap}.cs-det-tit::after{content:'\\25B8';margin-left:auto;flex:none;width:26px;height:26px;line-height:26px;text-align:center;border-radius:999px;background:#ffedd5;font-size:15px;font-weight:700;color:#c2410c}.cs-det-tit.aberto::after{content:'\\25BE'}.cs-det-tit:focus-visible{outline:2px solid #ea580c;outline-offset:2px;border-radius:6px}"), /*#__PURE__*/React.createElement("h3", detalhesRecolhiveis ? {
+    // o texto do título fica exatamente "Resumo Financeiro" (utils/sem-valores.js acha o painel por ele): a seta vem pelo CSS
+    className: "text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 cs-det-tit" + (detAbertos ? " aberto" : ""),
+    role: "button",
+    tabIndex: 0,
+    "aria-expanded": detAbertos ? "true" : "false",
+    "aria-controls": "cs-detalhes",
+    "aria-label": "Resumo Financeiro: " + (detAbertos ? "ocultar" : "mostrar") + " os detalhes",
+    "data-testid": "resumo-detalhes-titulo",
+    onClick: alternarDet,
+    onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarDet(); } }
+  } : {
     className: "text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Icon, {
     type: "trending",
@@ -143,7 +161,11 @@ const CostsSummary = React.memo(function CostsSummary({
   }), "Resumo Financeiro"), /*#__PURE__*/React.createElement("div", {
     className: "space-y-4"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "space-y-2"
+    className: "space-y-2",
+    id: detalhesRecolhiveis ? "cs-detalhes" : undefined,
+    "data-testid": "resumo-detalhes",
+    hidden: !detVisiveis,
+    style: detVisiveis ? undefined : { display: 'none' }
   }, Object.entries(categoryStats).filter(([category, stats]) => category && category !== 'undefined' && stats.total > 0).map(([category, stats]) => /*#__PURE__*/React.createElement("div", {
     key: category,
     className: "flex justify-between items-center text-sm"

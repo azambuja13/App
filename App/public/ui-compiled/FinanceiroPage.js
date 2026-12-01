@@ -38,6 +38,12 @@ const CSS = `
 .fin .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:12px}
 .fin .kpi{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px}
 .fin .kpi b{display:block;font-size:19px;margin-top:2px}
+.fin .kpis-barra{display:none}
+@media (max-width:640px){
+.fin .kpis-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;width:100%;margin-top:10px;padding:8px 12px!important;min-height:44px;border:1px solid #e5e7eb;border-radius:12px!important;background:#f9fafb;color:#111827;font-family:inherit;font-size:14px!important;line-height:1.3;font-weight:700;cursor:pointer;text-align:left}
+.fin .kpis-barra>span{white-space:nowrap}.fin .kpis-barra .v{margin-left:auto}
+.fin .kpis.fechado{display:none}
+}
 .fin .seg{display:flex;gap:6px;flex-wrap:wrap}
 .fin .seg > div{border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#374151;padding:8px 13px;user-select:none}
 .fin .seg > div.on{background:#111827;border-color:#111827;color:#fff}
@@ -446,6 +452,10 @@ function FinanceiroPage() {
   const [res, setRes] = useState(null);
   const [erro, setErro] = useState('');
   const [versao, setVersao] = useState(0);
+  // Celular (dez/2026): os cinco números do mês ocupavam a primeira tela inteira. Ficam recolhidos atrás de uma
+  // barra com o saldo; abrir ou fechar fica lembrado no aparelho. No computador nada muda (a barra não aparece).
+  const [resumoAberto, setResumoAberto] = useState(() => { try { return localStorage.getItem('fin_resumo_cel') === '1'; } catch (e) { return false; } });
+  const alternarResumo = () => setResumoAberto(v => { const n = !v; try { localStorage.setItem('fin_resumo_cel', n ? '1' : '0'); } catch (e) {} return n; });
   const recarregar = () => setVersao(v => v + 1);
   useEffect(() => { req('/api/finance/summary?month=' + mes).then(r => { setRes(r); setErro(''); }).catch(e => setErro(msgErro(e))); }, [mes, versao]);
   if (!temPremium()) return h('div', { className: 'fin card' }, h('h2', { style: { fontSize: 20, fontWeight: 800 } }, '💰 Financeiro'), h('p', { className: 'muted' }, 'O financeiro é do plano PREMIUM.'));
@@ -464,7 +474,10 @@ function FinanceiroPage() {
       h('div', null,
         (atr.pagar.n || atr.receber.n) ? h('div', { style: { marginTop: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 10, padding: '8px 12px', fontSize: 14 } },
           '⚠️ Atrasados: ' + [atr.pagar.n ? `${atr.pagar.n} a pagar (${brl(atr.pagar.valor)})` : null, atr.receber.n ? `${atr.receber.n} a receber (${brl(atr.receber.valor)})` : null].filter(Boolean).join(' · ')) : null,
-        h('div', { className: 'kpis', 'data-testid': 'fin-kpis' },
+        h('button', { type: 'button', className: 'kpis-barra', 'data-testid': 'fin-kpis-barra', 'aria-expanded': resumoAberto ? 'true' : 'false', 'aria-controls': 'fin-kpis', onClick: alternarResumo },
+          h('span', null, '📊 Resumo do mês'),
+          h('span', { className: 'v' }, h('span', { className: 'muted', style: { fontWeight: 400 } }, 'Saldo '), h('span', { style: { color: res.saldoMes >= 0 ? '#15803d' : '#b91c1c' } }, brl(res.saldoMes)), resumoAberto ? ' ▾' : ' ▸')),
+        h('div', { className: 'kpis' + (resumoAberto ? '' : ' fechado'), id: 'fin-kpis', 'data-testid': 'fin-kpis' },
           h('div', { className: 'kpi' }, h('span', { className: 'muted' }, 'A receber no mês'), h('b', { style: { color: '#15803d' } }, brl(res.aReceber.valor)), h('span', { className: 'muted', style: { fontSize: 12 } }, res.aReceber.n + ' conta(s)' + (res.fiado.n ? ` · fiado ${brl(res.fiado.valor)}` : ''))),
           h('div', { className: 'kpi' }, h('span', { className: 'muted' }, 'A pagar no mês'), h('b', { style: { color: '#b91c1c' } }, brl(res.aPagar.valor)), h('span', { className: 'muted', style: { fontSize: 12 } }, res.aPagar.n + ' conta(s)')),
           h('div', { className: 'kpi' }, h('span', { className: 'muted' }, 'Recebido'), h('b', null, brl(res.recebido.valor)), res.recebido.vendasPdv ? h('span', { className: 'muted', style: { fontSize: 12 } }, 'inclui ' + brl(res.recebido.vendasPdv) + ' do PDV') : null),

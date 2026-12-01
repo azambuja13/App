@@ -3280,7 +3280,9 @@ window.AppFull = function AppFull() {
     clientSupplyCost: (costs?.clientItemsCost || 0) + (costs?.clientSupportCost || 0),
     hasActiveMenu: costs?.hasActiveMenu || false,
     additionalMarkupPercent: state.markupPercent || 0,
-    additionalMarkupAmount: state.markupAmount || 0
+    additionalMarkupAmount: state.markupAmount || 0,
+    // celular: a lista linha a linha (categorias, apoio, mão de obra…) abre e fecha; os totais ficam à vista
+    detalhesRecolhiveis: true
   }))), state.activeTab === 'config' && !(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) && /*#__PURE__*/React.createElement("div", {
     className: "lg:hidden mb-6"
   }, /*#__PURE__*/React.createElement("div", {
