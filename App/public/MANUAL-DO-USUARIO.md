@@ -235,6 +235,8 @@ Cada evento fechado tem o botão **"📋 Checklist"**, na Agenda e na lista de P
 - **Apoio:** os itens de apoio ativos e com quantidade.
 - **Equipamentos:** os cadastrados em Configurações e ferramentas › Depreciação de equipamentos.
 
+Se a proposta tem **insumos do cliente** (capítulo 16.1), o que o cliente compra ou traz **não entra** no checklist: ficam só os itens que a sua empresa leva. A tela avisa quantos ficaram de fora.
+
 **São três etapas**, cada uma com a contagem do que falta:
 
 1. **Separar:** um toque em cada item que já está separado. "✓ todos" marca o grupo inteiro.

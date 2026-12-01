@@ -289,9 +289,13 @@ function ProposalList({
       const result = await proposalManager.duplicateProposal(proposalId);
       if (result.success) {
         await loadProposals();
+      } else {
+        alert('❌ Não foi possível duplicar: ' + (result.message || 'tente de novo.'));
       }
     } catch (error) {
       console.error('Erro ao duplicar:', error);
+      // antes a falha ficava só no console e a pessoa não sabia se a cópia tinha sido criada
+      alert('❌ Não foi possível duplicar: ' + (error && error.message || 'tente de novo.'));
     }
   };
   const handleDelete = async proposalId => {
@@ -785,7 +789,16 @@ function ProposalCard({
       setShowMenu(false);
     },
     className: "flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium"
-  }, "\uD83D\uDCCB Duplicar"), podeCancelar && /*#__PURE__*/React.createElement("button", {
+  }, "\uD83D\uDCCB Duplicar"), eventoCancelado && window.CancelarEvento.reativar && /*#__PURE__*/React.createElement("button", {
+    // ♻️ Evento cancelado volta para Aprovada com um toque (antes só dava duplicando ou arrastando no Funil)
+    onClick: () => {
+      window.CancelarEvento.reativar({ proposal });
+      setShowMenu(false);
+    },
+    title: "Desfaz o cancelamento: a proposta volta para Aprovada",
+    "data-testid": "reativar-evento",
+    className: "flex-1 px-4 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 text-sm font-medium"
+  }, "\u267B\uFE0F Reativar evento"), podeCancelar && /*#__PURE__*/React.createElement("button", {
     onClick: () => {
       window.CancelarEvento.abrir({ proposal });
       setShowMenu(false);

@@ -7,8 +7,10 @@
  * CancelarEvento.cancelada(proposal) diz se a proposta é um evento cancelado (para o selo do cartão).
  *
  * A proposta cancelada fica na etapa "Perdido" com o motivo começando por "Cancelado", mas não conta como
- * venda perdida nos relatórios. Para desfazer: voltar a proposta para "Fechado" no Funil.
+ * venda perdida nos relatórios. Para desfazer: "♻️ Reativar evento" no "⋮" do cartão cancelado
+ * (CancelarEvento.reativar) ou voltar a proposta para "Fechado" no Funil.
  * API: GET /api/proposals/:id/cancelamento · POST /api/proposals/:id/cancelar
+ *      reativar usa PATCH /api/proposals/:id/status (accepted): o servidor tira a marca de cancelado.
  */
 (function () {
 'use strict';
@@ -130,5 +132,30 @@ function abrir(op) {
     .catch(function (e) { pintar('<p class="ce-erro" role="alert">' + esc((e && e.message) || 'Não foi possível carregar.') + '</p>'); });
 }
 
-window.CancelarEvento = { abrir: abrir, cancelada: cancelada, fechada: fechada };
+/**
+ * Desfaz o cancelamento (dez/2026): a proposta volta para "Aprovada/Fechado" com um toque, sem duplicar.
+ * A conta a receber volta sozinha no Financeiro; a devolução já lançada e o contrato que foi cancelado
+ * sem assinatura não voltam sozinhos (o chef apaga a devolução e gera outro contrato, se precisar).
+ * Devolve uma Promise com true (reativou) ou false (não deu; o aviso já foi mostrado).
+ */
+var reativando = {};
+function reativar(op) {
+  var proposal = op && op.proposal, pm = window.PrecificacaoAPI && window.PrecificacaoAPI.proposalManager;
+  if (!proposal || !proposal.id || !pm || typeof pm.updateStatus !== 'function') { alert('❌ Não foi possível reativar agora. Confira a internet e tente de novo.'); return Promise.resolve(false); }
+  if (reativando[proposal.id]) return reativando[proposal.id]; // toque duplo
+  var fim = function (v) { delete reativando[proposal.id]; return v; };
+  reativando[proposal.id] = Promise.resolve().then(function () { return pm.updateStatus(proposal.id, 'accepted'); }).then(function (r) {
+    if (!r || !r.success) throw new Error((r && r.message) || 'Não foi possível reativar agora.');
+    try { if (window.CRM && window.CRM.patchProposalCache) window.CRM.patchProposalCache(proposal.id, { stage: 'won', status: 'accepted', lostReason: null }); } catch (e) { /* ignore */ }
+    try { if (pm.clearCache) pm.clearCache(); } catch (e) { /* ignore */ }
+    var depois = function () { try { window.dispatchEvent(new CustomEvent('proposalSaved', { detail: { proposalId: proposal.id, reativada: true } })); } catch (e) { /* ignore */ } };
+    return Promise.resolve().then(function () { return pm.loadProposals(true); }).then(depois, depois).then(function () {
+      (window.avisarSucesso || alert)('✅ Evento reativado: voltou para Aprovada.\n\nDevolução já lançada e contrato cancelado não voltam sozinhos.');
+      return true;
+    });
+  }).then(fim, function (e) { fim(); alert('❌ ' + ((e && e.message) || 'Não foi possível reativar agora. Tente de novo.')); return false; });
+  return reativando[proposal.id];
+}
+
+window.CancelarEvento = { abrir: abrir, cancelada: cancelada, fechada: fechada, reativar: reativar };
 })();

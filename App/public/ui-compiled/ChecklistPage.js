@@ -113,6 +113,7 @@ async function equipamentos() {
 /**
  * Lista automática de um evento fechado: insumos pelo cardápio da proposta (a conta da lista de
  * compras), apoio pelas regras de cada item e equipamentos cadastrados.
+ * O que o cliente traz (insumos do cliente, na proposta) fica de fora: a empresa não separa nem carrega.
  * Devolve { itens, avisos, contagem }.
  */
 async function montarAuto(p) {
@@ -121,7 +122,7 @@ async function montarAuto(p) {
   const pratos = (md.menuData && md.menuData.dishes) || md.dishes || [];
   const conv = parseInt(d.guests || (p && p.guests), 10) || 0;
   const db = (window.eventState && window.eventState.ingredientsDatabase) || [];
-  const porId = new Map(); const avisos = []; let calc = [];
+  const porId = new Map(); const avisos = []; let calc = []; const fora = new Set();
   const cs = d.clientSupply || (p && p.clientSupply);
   const CS = window.ClientSupply;
 
@@ -144,9 +145,10 @@ async function montarAuto(p) {
       const id = it.ingredientId ? 'i_' + String(it.ingredientId).replace(/[^A-Za-z0-9]/g, '').slice(0, 36) : 'n_' + hash(nome);
       const ja = porId.get(id);
       if (ja) { ja.qtd = Math.round((ja.qtd + qtd) * 1000) / 1000; return; }
+      // o cliente compra este ingrediente (ex.: evento em que a empresa leva só os temperos): não entra
+      if (CS && CS.ingrediente && CS.ingrediente(nome, it.category, cs)) { fora.add(id); return; }
       const item = { id, tipo: 'insumo', nome, qtd, un: tp, grupo: it.category || 'Outros', origem: 'auto' };
       if (it.ingredientId) item.ref = { ingredientId: it.ingredientId, fator: tp === 'un' ? 1 : 1000 };
-      if (CS && CS.ingrediente && CS.ingrediente(nome, it.category, cs)) item.cliente = true;
       porId.set(id, item);
     });
   }
@@ -162,9 +164,9 @@ async function montarAuto(p) {
     let n = 0;
     try { n = SU && SU.apoioNecessario ? SU.apoioNecessario(it, base) : (Number(it.quantity) || 0); } catch (e) { n = Number(it.quantity) || 0; }
     if (!(n > 0)) return;
+    if (apoioCli.has(chave(nome)) || (it.clientProvides && cs && cs.enabled)) { fora.add('s_' + hash(nome)); return; }
     const item = { id: 's_' + hash(nome), tipo: 'apoio', nome, qtd: Math.round(n * 100) / 100, un: it.unit || 'un', origem: 'auto' };
     if (it.stockControlled) item.ref = { supportKey: chave(nome).slice(0, 120), fator: 1 };
-    if (apoioCli.has(chave(nome)) || (it.clientProvides && cs && cs.enabled)) item.cliente = true;
     if (!itens.some(x => x.id === item.id)) itens.push(item);
   });
 
@@ -176,10 +178,15 @@ async function montarAuto(p) {
     if (!itens.some(x => x.id === id)) itens.push({ id, tipo: 'equipamento', nome, qtd: 1, origem: 'auto' });
   });
 
+  const doCliente = fora.size;
+  if (doCliente) avisos.push(doCliente === 1 ? '1 item ficou de fora porque o cliente traz.' : doCliente + ' itens ficaram de fora porque o cliente traz.');
   const contagem = { insumo: 0, apoio: 0, equipamento: 0 };
   itens.forEach(i => { contagem[i.tipo]++; });
-  return { itens, avisos, contagem };
+  return { itens, avisos, contagem, doCliente };
 }
+
+/** Item automático gravado pela regra antiga como "o cliente traz" (hoje nem entra na lista) */
+const doClienteAntigo = i => !!i && i.origem === 'auto' && i.cliente === true;
 
 /** "Puxar de novo": os automáticos passam a ser os de agora; o que a pessoa acrescentou fica */
 function mesclarAuto(atuais, novos) {
@@ -394,6 +401,15 @@ function Tela({ proposta, onClose }) {
           c = await salvarLista(r.itens, completa);
           if (vivo) setAvisos(r.avisos);
           avisar(r.itens.length ? 'Checklist montado: ' + textoContagem(r.contagem) + '.' : 'Checklist criado, ainda sem itens.');
+        } else if (pode && Array.isArray(c.itens) && c.itens.some(doClienteAntigo)) {
+          // Checklist montado antes de 30/11/2026: o que o cliente traz entrava na lista com o selo "cliente traz".
+          // Sai sozinho ao abrir (as marcações dos outros itens ficam). Se não der para gravar agora, tenta na próxima abertura.
+          const fora = c.itens.filter(doClienteAntigo).length;
+          try {
+            ckRef.current = c;
+            c = await salvarLista(c.itens.filter(i => !doClienteAntigo(i)));
+            if (vivo) setAvisos([fora === 1 ? '1 item saiu da lista porque o cliente traz.' : fora + ' itens saíram da lista porque o cliente traz.']);
+          } catch (e) { /* fica como estava */ }
         }
         if (vivo) { setCk(c); setFase('pronto'); }
       } catch (e) { if (vivo) { setErro(mensagem(e)); setFase('erro'); } }
