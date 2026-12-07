@@ -1,6 +1,6 @@
 {
 	"appId": "com.precificacao.app",
-	"appName": "Calculadora Precificação",
+	"appName": "Precificador",
 	"webDir": "www",
 	"bundledWebRuntime": false,
 	"server": {
@@ -16,10 +16,10 @@
 	"plugins": {
 		"SplashScreen": {
 			"launchShowDuration": 2000,
-			"backgroundColor": "#f3f4f6",
+			"backgroundColor": "#17120f",
 			"androidSplashResourceName": "splash",
 			"showSpinner": true,
-			"spinnerColor": "#3b82f6"
+			"spinnerColor": "#ea580c"
 		}
 	},
 	"packageClassList": []
