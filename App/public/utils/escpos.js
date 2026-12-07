@@ -281,7 +281,7 @@ function teste(o = {}) {
   const d = Doc(o.colunas || 48);
   d.raw(CMD.iniciar()).raw(CMD.codepage(o.codepage == null ? 2 : o.codepage));
   d.linha('TESTE DE IMPRESSÃO', { alinhar: 'centro', negrito: true, a: 2 });
-  d.linha('Calculadora de Precificação', { alinhar: 'centro' }).traco();
+  d.linha('Precificador.app', { alinhar: 'centro' }).traco();
   d.linha('Normal: ação, pão, café, R$ 12,50');
   d.linha('Negrito', { negrito: true });
   d.linha('Grande', { l: 2, a: 2 });

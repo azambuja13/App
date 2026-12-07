@@ -63,7 +63,7 @@ function evento(p) {
     p.proposalNumber && 'Proposta nº ' + p.proposalNumber,
     pratos.length && 'Cardápio: ' + pratos.slice(0, 15).join(', ') + (pratos.length > 15 ? ' e mais ' + (pratos.length - 15) : ''),
     '',
-    'Salvo pela Calculadora de Precificação'
+    'Salvo pelo Precificador.app'
   ].filter(function (x) { return x !== false && x !== null && x !== undefined && x !== 0; }).join('\n');
   var pd = padrao();
   var dur = Number(String(campo(p, 'eventDuration') || '').replace(',', '.'));
@@ -123,7 +123,7 @@ function ics(ev) {
   if (ev.inicio) { var p = periodo(ev); quando = ['DTSTART:' + p[0], 'DTEND:' + p[1]]; }
   else quando = ['DTSTART;VALUE=DATE:' + compacto(ev.data), 'DTEND;VALUE=DATE:' + compacto(somaDias(ev.data, 1))];
   var linhas = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chef Azambuja//Calculadora de Precificacao//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chef Azambuja//Precificador.app//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT', 'UID:' + ev.uid, 'DTSTAMP:' + stamp
   ].concat(quando, [
     'SUMMARY:' + esc(ev.titulo),

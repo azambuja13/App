@@ -94,14 +94,23 @@ function LicenseActivation({
     className: "bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-center mb-6"
-  }, /*#__PURE__*/React.createElement(Icon, {
-    type: "calculator",
-    className: "w-16 h-16 text-orange-600 mx-auto mb-4"
+  }, /*#__PURE__*/React.createElement("img", {
+    // Marca Precificador.app (dez/2026)
+    src: "assets/marca/icone-192.png?v=1",
+    alt: "",
+    width: 72,
+    height: 72,
+    "data-testid": "marca-icone",
+    style: { width: 72, height: 72, borderRadius: 18, display: 'block', margin: '0 auto 14px', boxShadow: '0 6px 18px rgba(23,18,15,.25)' }
   }), /*#__PURE__*/React.createElement("h1", {
-    className: "text-2xl font-bold text-gray-800 mb-2"
-  }, "Calculadora de Precifica\xE7\xE3o"), /*#__PURE__*/React.createElement("p", {
+    className: "text-2xl font-bold text-gray-800 mb-2",
+    "data-testid": "marca-nome",
+    style: { letterSpacing: '-0.01em' }
+  }, "Precificador", /*#__PURE__*/React.createElement("span", {
+    style: { color: '#ea580c' }
+  }, ".app")), /*#__PURE__*/React.createElement("p", {
     className: "text-gray-600"
-  }, "Eventos & Churrascos v", appVersion)), /*#__PURE__*/React.createElement("div", {
+  }, "Pre\xE7o certo para eventos e churrasco \xB7 v", appVersion)), /*#__PURE__*/React.createElement("div", {
     className: "bg-orange-50 border-l-4 border-orange-600 p-4 mb-6"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-bold text-orange-900 mb-2 flex items-center gap-2"
@@ -223,7 +232,7 @@ function LicenseActivation({
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-gray-500 text-center"
   }, "Ainda n\xE3o tem acesso ou n\xE3o encontra sua conta?"), /*#__PURE__*/React.createElement("a", {
-    href: window.supportMailto ? window.supportMailto('Calculadora Precifica\xE7\xE3o - Acesso ao app') : 'mailto:rafael.oliveira.azambuja@gmail.com',
+    href: window.supportMailto ? window.supportMailto('Precificador.app - Acesso ao app') : 'mailto:rafael.oliveira.azambuja@gmail.com',
     className: "mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-orange-600 hover:text-orange-700"
   }, "\u2709\uFE0F Fale com o suporte por e-mail"))));
 }

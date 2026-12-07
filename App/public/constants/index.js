@@ -427,7 +427,7 @@ export const APP_VERSION = window.APP_CONFIG?.version || '1.0.18';
 /**
  * Nome da Aplicação
  */
-export const APP_NAME = 'Calculadora de Precificação';
+export const APP_NAME = 'Precificador.app';
 
 /**
  * Configurações Gerais

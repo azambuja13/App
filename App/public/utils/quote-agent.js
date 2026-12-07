@@ -128,7 +128,7 @@ function telaAviso() {
   c.querySelector('#qa-fechar').onclick = fechar;
 }
 function linkComprar() {
-  return 'https://wa.me/' + SUPORTE_WA + '?text=' + encodeURIComponent('Olá! Quero comprar créditos do agente de orçamento da Calculadora de Precificação.');
+  return 'https://wa.me/' + SUPORTE_WA + '?text=' + encodeURIComponent('Olá! Quero comprar créditos do agente de orçamento do Precificador.app.');
 }
 
 function telaPedido(textoInicial, erro) {

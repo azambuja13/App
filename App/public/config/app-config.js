@@ -46,7 +46,7 @@ const APP_CONFIG = {
 
     // Versão da aplicação: a mesma da App Store. No app do iPhone, o publicar-ios-1.2.sh grava aqui a
     // versão que está sendo publicada; na web, troque este valor junto com cada versão nova da loja.
-    version: '2.9.8',
+    version: '2.9.9',
 
     // Features disponíveis baseadas no modo
     features: {
@@ -663,5 +663,5 @@ window.resetLocalDataIfAccountChanged = async function (newEmail, newLicenseKey)
 // ============================================================================
 window.SUPPORT_EMAIL = 'rafael.oliveira.azambuja@gmail.com';
 window.supportMailto = function (assunto) {
-    return 'mailto:' + window.SUPPORT_EMAIL + '?subject=' + encodeURIComponent(assunto || 'Calculadora Precificação - Suporte');
+    return 'mailto:' + window.SUPPORT_EMAIL + '?subject=' + encodeURIComponent(assunto || 'Precificador.app - Suporte');
 };

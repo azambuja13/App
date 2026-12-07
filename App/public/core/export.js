@@ -189,7 +189,7 @@ export async function generateProposalPDF(eventData, costs, companyData = {}) {
 
     // Rodapé
     doc.setFontSize(8);
-    doc.text('Proposta gerada automaticamente pela Calculadora de Precificação', 105, 280, { align: 'center' });
+    doc.text('Proposta gerada automaticamente pelo Precificador.app', 105, 280, { align: 'center' });
     doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 105, 285, { align: 'center' });
 
     // Salvar PDF
@@ -218,7 +218,7 @@ export async function exportIngredientsToExcel(ingredients) {
     // Preparar dados para exportação
     const data = [
         // Cabeçalho com instruções
-        ['CALCULADORA DE PRECIFICAÇÃO - BASE DE INGREDIENTES'],
+        ['PRECIFICADOR.APP - BASE DE INGREDIENTES'],
         [''],
         ['INSTRUÇÕES:'],
         ['• Edite apenas as colunas marcadas com ✏️'],
@@ -428,7 +428,7 @@ export async function exportShoppingListPDF(items, eventData) {
 
     // Rodapé
     doc.setFontSize(8);
-    doc.text('Gerado pela Calculadora de Precificação', 105, 285, { align: 'center' });
+    doc.text('Gerado pelo Precificador.app', 105, 285, { align: 'center' });
 
     // Salvar
     const filename = `lista-compras-${eventName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}.pdf`;

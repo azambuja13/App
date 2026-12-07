@@ -207,7 +207,7 @@ function telaAviso() {
   c.querySelector('#mk-fechar').onclick = fechar;
 }
 function linkComprar() {
-  return 'https://wa.me/' + SUPORTE_WA + '?text=' + encodeURIComponent('Olá! Quero comprar créditos de IA da Calculadora de Precificação.');
+  return 'https://wa.me/' + SUPORTE_WA + '?text=' + encodeURIComponent('Olá! Quero comprar créditos de IA do Precificador.app.');
 }
 
 function telaPedido(erro) {

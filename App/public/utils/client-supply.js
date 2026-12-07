@@ -117,7 +117,7 @@ function htmlLista(titulo, lista, extra) {
 .sub{color:#555;margin-bottom:10px}h3{background:#fff7ed;color:#9a3412;padding:5px 8px;margin:14px 0 4px;font-size:14px}table{width:100%;border-collapse:collapse;font-size:inherit}
 td{padding:5px 6px;border-bottom:1px solid #e5e7eb}td.q{text-align:right;font-weight:700;white-space:nowrap}td.ck{width:16px}td.ck:before{content:'';display:inline-block;width:12px;height:12px;border:1.5px solid #9ca3af}
 .rod{margin-top:18px;color:#777;font-size:11px}</style></head><body><h1>${esc(titulo)}</h1>${extra ? `<div class="sub">${esc(extra)}</div>` : ''}${blocos}${ap}
-<div class="rod">Quantidades para comprar já com a perda no preparo. Gerado pela Calculadora de Precificação.</div></body></html>`;
+<div class="rod">Quantidades para comprar já com a perda no preparo. Gerado pelo Precificador.app.</div></body></html>`;
 }
 
 window.ClientSupply = { normalizar, ativo, ingrediente, apoio, filtrarApoio, taxa, categoria, norm, listaDoEvento, listaDaProposta, opcoes, opcoesDosPratos, htmlLista };

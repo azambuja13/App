@@ -178,7 +178,7 @@ function EquipeDialog({ onClose }) {
             h('select', { value: novo.role, onChange: e => setNovo({ ...novo, role: e.target.value }) },
               Object.entries(roles).map(([k, v]) => h('option', { key: k, value: k }, v.label + (v.descricao ? ' — ' + v.descricao : '')))),
             h('div', { className: 'btn pri', onClick: salvando ? undefined : adicionar, style: { opacity: salvando ? .6 : 1 } }, salvando ? 'Salvando...' : '➕ Adicionar e enviar convite')),
-          h('p', { className: 'muted', style: { margin: 0 } }, 'O e-mail da pessoa não pode ter conta própria na Calculadora.')))));
+          h('p', { className: 'muted', style: { margin: 0 } }, 'O e-mail da pessoa não pode ter conta própria no Precificador.app.')))));
 }
 
 function Host() {

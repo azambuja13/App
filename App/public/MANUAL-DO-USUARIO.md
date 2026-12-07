@@ -1,5 +1,5 @@
 # Manual do Usuário
-## Calculadora de Precificação para Eventos e Churrascos
+## Precificador.app: preço certo para eventos e churrasco
 
 **Versão do manual:** outubro de 2026. Inclui Agenda, Funil de Vendas, Tarefas, Mensagens prontas, Relatórios, Estoque e Vendas.
 
@@ -42,7 +42,7 @@ As imagens deste manual usam uma empresa e clientes de exemplo.
 
 ## 1. Sobre o sistema
 
-A Calculadora de Precificação organiza todo o trabalho de quem vende eventos, churrascos e buffets:
+O Precificador.app (antes chamado Calculadora de Precificação) organiza todo o trabalho de quem vende eventos, churrascos e buffets:
 
 - Calcula o custo real de cada prato, com perda e rendimento dos ingredientes.
 - Monta cardápios e gera a lista de compras para o número de convidados.
@@ -121,7 +121,7 @@ No celular, as abas ficam na barra inferior. No computador, ficam no topo da tel
 O painel da empresa reúne:
 
 - o logo, o plano e a licença;
-- o botão **"Falar com o suporte"**;
+- o botão **"Falar com o suporte"** e o Instagram do app, **@precificador.app**;
 - este manual (botão **"Ver"**);
 - os **Dados da Empresa** e o **Resumo Financeiro** do evento atual.
 
@@ -1204,6 +1204,7 @@ O app para iPhone usa a mesma conta da versão web: entre com o mesmo e-mail e s
 
 - No painel da empresa, use o botão **"Falar com o suporte"**. No celular, o painel abre pelo botão "Empresa" na barra inferior. O botão também aparece na tela de acesso.
 - Ou envie um e-mail para: rafael.oliveira.azambuja@gmail.com
+- Dicas de preço e novidades do app: Instagram **@precificador.app** (link no mesmo painel, abaixo de "Falar com o suporte").
 
 Ao escrever, conte o que aconteceu, em qual aba e, se possível, envie um print da tela.
 
@@ -1224,4 +1225,4 @@ Ao escrever, conte o que aconteceu, em qual aba e, se possível, envie um print 
 
 ---
 
-Manual do Usuário - Calculadora de Precificação
+Manual do Usuário - Precificador.app

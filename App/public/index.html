@@ -16,7 +16,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Calculadora de Precificação</title>
+    <title>Precificador.app</title>
+    <!-- Marca Precificador.app (dez/2026): ícones em assets/marca (feitos do logo da pasta Precificador_instagram) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/marca/favicon-32.png?v=1">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/marca/icone-192.png?v=1">
+    <link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png?v=1">
+    <meta name="apple-mobile-web-app-title" content="Precificador">
+    <meta name="application-name" content="Precificador.app">
 
     <!-- Tailwind CSS (Compiled via PostCSS) -->
     <link rel="stylesheet" href="styles/output.css">
@@ -58,9 +64,9 @@
     <div id="root"></div>
 
     <!-- ===== CORE MODULES ===== -->
-    <script src="config/app-config.js?v=1800100000"></script>
+    <script src="config/app-config.js?v=1800800000"></script>
     <script src="utils/offline-cache.js?v=1792200000"></script>
-    <script src="utils/offline-migration.js?v=1796300000"></script>
+    <script src="utils/offline-migration.js?v=1800800000"></script>
 
     <!-- ===== CONDITIONAL LOADING - default-ingredients.js ===== -->
     <!-- Carregado APENAS em modo OFFLINE, após app-config.js estar pronto -->
@@ -119,7 +125,7 @@
     <script type="module" src="utils/shopping-list-generator.js?v=1795800000"></script>
 
     <!-- Markdown to PDF Converter -->
-    <script src="utils/markdown-to-pdf.js?v=1799400000"></script>
+    <script src="utils/markdown-to-pdf.js?v=1800800000"></script>
 
     <!-- IMPORTANTE: IndexedDBStorageService DEVE ser carregado ANTES de session-auth.js -->
     <script src="adapters/IndexedDBStorageService.js?v=1762564421"></script>
@@ -187,14 +193,14 @@
 
     <!-- ===== UI COMPONENTS - PREMIUM ===== -->
     <script src="utils/pricing-rules.js?v=1794800000"></script>
-    <script src="utils/client-supply.js?v=1794800000"></script>
+    <script src="utils/client-supply.js?v=1800800000"></script>
     <script src="utils/menu-refresh.js?v=1799900014"></script>
     <script src="utils/support-rules.js?v=1794800000"></script>
     <script src="ui-compiled/FeatureGate.js?v=1797600000"></script>
     <script src="ui-compiled/PricingSettings.js?v=1795500000"></script>
     <script src="ui-compiled/DepreciationCalc.js?v=1796400000"></script>
     <script src="ui-compiled/ChangePassword.js?v=1799900000"></script>
-    <script src="ui-compiled/EquipePage.js?v=1800200000"></script>
+    <script src="ui-compiled/EquipePage.js?v=1800800000"></script>
     <!-- nov/2026: perfil que não vê valores (Cozinha): esconde custo, preço, margem e lucro em todas as telas -->
     <script src="utils/sem-valores.js?v=1800200000"></script>
     <script src="ui-compiled/ContratosPage.js?v=1799900017"></script>
@@ -202,16 +208,16 @@
     <script src="ui-compiled/DishSale.js?v=1794100000"></script>
     <script src="ui-compiled/DishForm.js?v=1799900014"></script>
     <script src="utils/share-file.js?v=1799400000"></script>
-    <script src="utils/escpos.js?v=1798000000"></script>
+    <script src="utils/escpos.js?v=1800800000"></script>
     <script src="utils/order-print.js?v=1798000000"></script>
     <script src="utils/tab-order.js?v=1799900010"></script>
-    <script src="utils/agenda.js?v=1798400000"></script>
+    <script src="utils/agenda.js?v=1800800000"></script>
     <!-- nov/2026: checklist do evento (o quadro de marcar é o mesmo da página da equipe, servida pela API) -->
     <script src="utils/checklist-quadro.js?v=1800100000"></script>
     <script src="ui-compiled/ChecklistPage.js?v=1800500000"></script>
     <script src="utils/ia-aviso.js?v=1799300000"></script>
-    <script src="utils/quote-agent.js?v=1799300000"></script>
-    <script src="utils/marketing-agent.js?v=1799300000"></script>
+    <script src="utils/quote-agent.js?v=1800800000"></script>
+    <script src="utils/marketing-agent.js?v=1800800000"></script>
     <!-- Sinal por PIX: chave do chef, campo na proposta e janela com QR / copia e cola -->
     <script src="utils/pix-sinal.js?v=1799700000"></script>
     <!-- Cancelar evento já fechado: motivo, data e reter/devolver o que foi recebido -->
@@ -220,7 +226,7 @@
     <script src="ui-compiled/DishList.js?v=1799900016"></script>
     <script src="ui-compiled/DishesPage.js?v=1799900018"></script>
     <script src="ui-compiled/SaveMenuModal.js?v=1762564421"></script>
-    <script src="ui-compiled/MenuPreview.js?v=1793600000"></script>
+    <script src="ui-compiled/MenuPreview.js?v=1800800000"></script>
     <script src="ui-compiled/MenuPage.js?v=1799900018"></script>
     <script src="ui-compiled/SavedMenusList.js?v=1799900017"></script>
     <script src="ui-compiled/ProposalBuilder.js?v=1762564421"></script>
@@ -252,7 +258,7 @@
     <script src="ui-compiled/components/EventForm.js?v=1791900000"></script>
     <script src="ui-compiled/ClientSupplyPanel.js?v=1794800000"></script>
     <script src="ui-compiled/components/CostsSummary.js?v=1800700000"></script>
-    <script src="ui-compiled/components/ItemsList.js?v=1799900014"></script>
+    <script src="ui-compiled/components/ItemsList.js?v=1800800000"></script>
     <script src="ui-compiled/components/IngredientTemplates.js?v=1762564421"></script>
     <script src="ui-compiled/components/RecipeImporter.js?v=1793900000"></script>
     <script src="ui-compiled/components/MenuGenerator.js?v=1792500000"></script>
@@ -261,7 +267,7 @@
     <script src="ui-compiled/components/TransportForm.js?v=1793600000"></script>
     <script src="ui-compiled/components/LaborForm.js?v=1793600000"></script>
     <script src="ui-compiled/components/SavedEventsList.js?v=1762564421"></script>
-    <script src="ui-compiled/components/LicenseActivation.js?v=1792200000"></script>
+    <script src="ui-compiled/components/LicenseActivation.js?v=1800800000"></script>
     <script src="ui-compiled/components/PasswordLock.js?v=1762564421"></script>
     <script src="ui-compiled/components/PasswordSetup.js?v=1762564421"></script>
     <script src="ui-compiled/components/PasswordLogin.js?v=1762564421"></script>
@@ -273,7 +279,7 @@
     <script src="ui/hooks/useCalculations.js?v=1794800000"></script>
 
     <!-- ===== APP FULL ===== -->
-    <script src="ui-compiled/App-Full.js?v=1800700000"></script>
+    <script src="ui-compiled/App-Full.js?v=1800800000"></script>
     <!-- nov/2026: continuar em outro aparelho o cardápio em montagem -->
     <script src="utils/continuar-montagem.js?v=1799900014"></script>
     <!-- nov/2026: roteiro de primeiro uso (some quando a conta já fez os cinco passos) -->

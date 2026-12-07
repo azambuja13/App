@@ -2594,11 +2594,26 @@ window.AppFull = function AppFull() {
     accept: "image/*",
     onChange: handleLogoUpload,
     className: "hidden"
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
-    className: "text-3xl font-bold"
-  }, "Precifica\xE7\xE3o"), /*#__PURE__*/React.createElement("p", {
+  })), /*#__PURE__*/React.createElement("div", { style: { minWidth: 0 } }, /*#__PURE__*/React.createElement("style", null, "@media (max-width: 340px) { .marca-painel img { display: none; } }"), /*#__PURE__*/React.createElement("div", {
+    // Marca Precificador.app (dez/2026): ícone do app + nome; o círculo à esquerda continua sendo o logo da empresa do usuário.
+    // div com papel de título (e não h1): o mobile-optimizations.css força 20-24 px em todo h1 e o nome passava da largura no celular
+    role: "heading",
+    "aria-level": 1,
+    className: "font-bold marca-painel",
+    "data-testid": "marca-nome",
+    style: { display: 'flex', alignItems: 'center', gap: 7, fontSize: 'clamp(17px, 5.2vw, 22px)', lineHeight: 1.15, letterSpacing: '-0.01em', whiteSpace: 'nowrap', margin: 0 }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/marca/icone-192.png?v=1",
+    alt: "",
+    width: 26,
+    height: 26,
+    "data-testid": "marca-icone",
+    style: { width: 26, height: 26, borderRadius: 7, flex: 'none', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }
+  }), /*#__PURE__*/React.createElement("span", null, "Precificador", /*#__PURE__*/React.createElement("span", {
+    style: { color: '#fed7aa' }
+  }, ".app"))), /*#__PURE__*/React.createElement("p", {
     className: "text-orange-100 text-sm"
-  }, "Eventos & Churrascos - v", APP_VERSION)))), /*#__PURE__*/React.createElement("div", {
+  }, "Pre\xE7o certo para eventos e churrasco \xB7 v", APP_VERSION)))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2"
   }, (() => {
     const currentPlan = window.ConfigHelper?.getCurrentPlan() || 'offline';
@@ -2702,7 +2717,15 @@ window.AppFull = function AppFull() {
     className: "hover:bg-orange-50",
     onClick: () => { window.location.href = window.supportMailto ? window.supportMailto() : 'mailto:rafael.oliveira.azambuja@gmail.com'; },
     style: { display:"flex",alignItems:"center",gap:8,padding:"9px 12px",borderRadius:8,fontSize:14,fontWeight:600,cursor:"pointer",textDecoration:"none", color: "#c2410c" }
-  }, "\u2709\uFE0F Falar com o suporte"))), /*#__PURE__*/React.createElement("div", {
+  }, "\u2709\uFE0F Falar com o suporte"), /*#__PURE__*/React.createElement("a", {
+    // Instagram do app (dez/2026): dicas de preço e novidades. Abre fora do app (Safari no iPhone)
+    href: "https://www.instagram.com/precificador.app/",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    className: "hover:bg-orange-50",
+    "data-testid": "instagram-app",
+    style: { display:"flex",alignItems:"center",gap:8,padding:"9px 12px",borderRadius:8,fontSize:14,fontWeight:600,cursor:"pointer",textDecoration:"none", color: "#c2410c" }
+  }, "\uD83D\uDCF8 Instagram @precificador.app (dicas e novidades)"))), /*#__PURE__*/React.createElement("div", {
     className: "p-4 border-t border-gray-200 bg-blue-50"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-white rounded-lg p-4 shadow-md border-2 border-blue-200"

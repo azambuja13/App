@@ -240,7 +240,7 @@ class MarkdownToPDF {
                 doc.setFont(undefined, 'normal');
                 doc.text('Página ' + i + ' de ' + pageCount, pageWidth / 2, pageHeight - 10, { align: 'center' });
                 doc.setFontSize(8);
-                doc.text('Calculadora de Precificação', margin, pageHeight - 10);
+                doc.text('Precificador.app', margin, pageHeight - 10);
                 const today = new Date().toLocaleDateString('pt-BR');
                 doc.text(today, pageWidth - margin, pageHeight - 10, { align: 'right' });
             }
@@ -275,7 +275,7 @@ class MarkdownToPDF {
             const response = await fetch('/MANUAL-DO-USUARIO.md');
             if (!response.ok) throw new Error('Manual não encontrado');
             const markdownContent = await response.text();
-            await this.convertToPDF(markdownContent, 'Manual-Calculadora-Precificacao.pdf');
+            await this.convertToPDF(markdownContent, 'Manual-Precificador-app.pdf');
             return { success: true };
         } catch (error) {
             console.error('Erro ao baixar manual:', error);

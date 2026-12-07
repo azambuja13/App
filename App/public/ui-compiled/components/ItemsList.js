@@ -148,7 +148,7 @@ const ItemsList = React.memo(function ItemsList({
 
     html += `
         <div style="text-align: center; margin-top: 40px; color: #999; font-size: 12px;">
-          Gerado pela Calculadora de Precificação
+          Gerado pelo Precificador.app
         </div>
       </body>
       </html>

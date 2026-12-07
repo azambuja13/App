@@ -13,13 +13,13 @@ describe('LicenseActivation', () => {
   };
   test('renderiza título corretamente', () => {
     render(/*#__PURE__*/React.createElement(LicenseActivation, defaultProps));
-    expect(screen.getByText('Calculadora de Precificação')).toBeInTheDocument();
+    expect(screen.getByTestId('marca-nome')).toHaveTextContent('Precificador.app');
   });
   test('exibe versão do app', () => {
     render(/*#__PURE__*/React.createElement(LicenseActivation, _extends({}, defaultProps, {
       appVersion: "2.5.3"
     })));
-    expect(screen.getByText('Eventos & Churrascos v2.5.3')).toBeInTheDocument();
+    expect(screen.getByText('Preço certo para eventos e churrasco · v2.5.3')).toBeInTheDocument();
   });
   test('renderiza seção de ativação de licença', () => {
     render(/*#__PURE__*/React.createElement(LicenseActivation, defaultProps));
@@ -202,7 +202,7 @@ describe('LicenseActivation', () => {
       onLicenseKeyChange: vi.fn(),
       onActivate: vi.fn()
     }));
-    expect(screen.getByText('Eventos & Churrascos v1.0.0')).toBeInTheDocument();
+    expect(screen.getByText('Preço certo para eventos e churrasco · v1.0.0')).toBeInTheDocument();
   });
   test('label do input é visível', () => {
     render(/*#__PURE__*/React.createElement(LicenseActivation, defaultProps));

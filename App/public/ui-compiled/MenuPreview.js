@@ -371,7 +371,7 @@ function MenuPreview({
     year: 'numeric'
   })), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-gray-500 mt-2"
-  }, "\uD83E\uDD16 Gerado com Precifica\xE7\xE3o - Sistema de Gest\xE3o de Eventos"))));
+  }, "\uD83E\uDD16 Gerado com o Precificador.app"))));
 }
 
 // Expor para window

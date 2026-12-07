@@ -194,7 +194,7 @@
       fr.onload = function () {
         try {
           var c = JSON.parse(fr.result);
-          if (!c || !c.dados) throw new Error('Arquivo não é um backup da Calculadora');
+          if (!c || !c.dados) throw new Error('Arquivo não é um backup do Precificador.app');
           var t = 0; for (var k in (c.contagem || {})) t += c.contagem[k] || 0;
           c.total = c.total || t; c.impressao = c.impressao || hash(JSON.stringify(c.dados));
           res(c);
