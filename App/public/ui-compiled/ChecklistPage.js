@@ -32,6 +32,9 @@ const CSS = `
 .ckl-acoes button{flex:1 0 auto;border:1px solid #cfc6bc;background:#fff;border-radius:10px;padding:9px 8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#1f1a17;white-space:nowrap}
 .ckl-acoes button[aria-pressed="true"]{background:#1f1a17;color:#fff;border-color:#1f1a17}
 @media (max-width:480px){.ckl-acoes{gap:5px;padding:8px 10px}.ckl-acoes button{flex:1 1 0;min-width:0;padding:10px 2px;font-size:13.5px}.ckl-acoes .ic{display:none}}
+/* o CSS geral do celular põe 16px e 20px de margem em todo botão (!important): aqui os nomes não cabiam.
+   Com a aba Contar são cinco botões: letra um pouco menor */
+@media (max-width:480px){.ckl .ckl-acoes button{padding:10px 2px!important;font-size:13.5px!important;min-height:44px!important}.ckl-acoes.cinco{gap:4px;padding:8px 8px}.ckl .ckl-acoes.cinco button{padding:10px 0!important;font-size:12.5px!important;letter-spacing:-.01em}}
 .ckl-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px}
 .ckl-corpo::after{content:"";display:block;height:calc(28px + env(safe-area-inset-bottom,0px))}
 .ckl-cartao{background:#fff;border:1px solid #e7dfd6;border-radius:14px;padding:14px;margin:12px 0}
@@ -370,6 +373,7 @@ function Tela({ proposta, onClose }) {
   const [salvando, setSalvando] = useState(false);
   const [agora, setAgora] = useState(null);       // dados como estão no quadro (com o que ainda não subiu)
   const [lancando, setLancando] = useState(false);
+  const [exc, setExc] = useState(null);           // convidados a mais (utils/excedente.js): null = não carregou ou não cobra
   const alvo = useRef(null); const quadro = useRef(null); const ckRef = useRef(null);
   ckRef.current = ck;
   const pode = podeAlterar();
@@ -414,6 +418,20 @@ function Tela({ proposta, onClose }) {
         if (vivo) { setCk(c); setFase('pronto'); }
       } catch (e) { if (vivo) { setErro(mensagem(e)); setFase('erro'); } }
     })();
+    return () => { vivo = false; };
+  }, [proposta.id]);
+
+  // Convidados a mais (dez/2026): se a proposta cobra, aparece a aba "Contagem"; no dia do evento ela abre primeiro
+  useEffect(() => {
+    let vivo = true;
+    if (!window.Excedente || !pode) return undefined;
+    window.Excedente.carregar(proposta.id).then(x => {
+      if (!vivo || !x || !(x.ativo || x.status !== 'aberto')) return;
+      setExc(x);
+      const h = new Date(), hoje = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+      const dia = (ckRef.current && ckRef.current.data) || dataISO(d.eventDate);
+      if (dia === hoje && x.status === 'aberto') setModo(m => (m === 'marcar' ? 'contagem' : m));
+    });
     return () => { vivo = false; };
   }, [proposta.id]);
 
@@ -497,9 +515,10 @@ function Tela({ proposta, onClose }) {
           h('div', { className: 'sub', style: { fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', fontSize: 11 } }, '📋 Checklist do evento'),
           h('h2', null, titulo), sub && h('div', { className: 'sub' }, sub)),
         h('button', { type: 'button', className: 'ckl-x', 'aria-label': 'Fechar', 'data-testid': 'ckl-fechar', onClick: onClose }, '×')),
-      fase === 'pronto' && pode && h('div', { className: 'ckl-acoes' },
+      fase === 'pronto' && pode && h('div', { className: 'ckl-acoes' + (exc ? ' cinco' : '') },
         botao('marcar', '✓', 'Marcar', 'ckl-modo-marcar'), botao('editar', '✏️', 'Editar', 'ckl-modo-editar'), botao('modelos', '📋', 'Modelos', 'ckl-modo-modelos'),
-        botao('link', '🔗', 'Equipe', 'ckl-modo-link', ck.link && ck.link.ativo ? h('span', { title: 'Link da equipe ligado', style: { color: '#16a34a' } }, ' ●') : null)),
+        botao('link', '🔗', 'Equipe', 'ckl-modo-link', ck.link && ck.link.ativo ? h('span', { title: 'Link da equipe ligado', style: { color: '#16a34a' } }, ' ●') : null),
+        exc && botao('contagem', '👥', 'Contar', 'ckl-modo-contagem')),
       h('div', { className: 'ckl-corpo', 'data-ckq-rolagem': '1' },
         fase === 'carregando' && h('div', { className: 'ckl-cartao ckl-muted', 'data-testid': 'ckl-carregando' }, 'Montando o checklist...'),
         erro && h('div', { className: 'ckl-aviso erro', role: 'alert', 'data-testid': 'ckl-erro' }, erro),
@@ -516,7 +535,8 @@ function Tela({ proposta, onClose }) {
         fase === 'pronto' && modo === 'marcar' && h('div', { ref: alvo, 'data-testid': 'ckl-quadro', style: { display: ck.itens.length ? 'block' : 'none' } }),
         fase === 'pronto' && modo === 'editar' && h(Editor, { itens: ck.itens, proposta, salvando, onSalvar: aoSalvarEdicao, onCancelar: () => setModo('marcar'), onApagar: apagar }),
         fase === 'pronto' && modo === 'modelos' && h(Modelos, { ck, onUsar: usarModelo }),
-        fase === 'pronto' && modo === 'link' && h(LinkEquipe, { ck, onMudar: link => setCk(c => ({ ...c, link })) }))));
+        fase === 'pronto' && modo === 'link' && h(LinkEquipe, { ck, onMudar: link => setCk(c => ({ ...c, link })) }),
+        fase === 'pronto' && modo === 'contagem' && exc && window.Excedente && h(window.Excedente.Painel, { proposta, inicial: exc, pode, onMudar: setExc }))));
 }
 
 // ------------------------------------------------------------ montagem

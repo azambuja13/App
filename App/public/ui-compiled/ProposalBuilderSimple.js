@@ -58,6 +58,7 @@ function ProposalBuilderSimple({
     serviceIncludeSupport: true, // soma o que está na aba Apoio (apoio e logística, mão de obra, transporte)
     inflationMonths: null, // null = automático pela data do evento
     proteinSafetyPct: null, // margem de segurança das proteínas (%); null = a das regras (Custos da empresa)
+    excedente: null, // dez/2026: cobrar convidados a mais no dia ({ ativo, tolerancia }, utils/excedente.js)
     clientName: '',
     clientPhone: '',
     clientEmail: '',
@@ -352,6 +353,8 @@ function ProposalBuilderSimple({
         acceptPix: proposal.acceptPix !== undefined ? proposal.acceptPix : true,
         // Sinal por PIX: proposta já existente não ganha sinal sozinha (null = sem sinal)
         signal: proposal.signal && typeof proposal.signal === 'object' ? proposal.signal : null,
+        // Convidados a mais (dez/2026): { ativo, tolerancia }
+        excedente: proposal.excedente && typeof proposal.excedente === 'object' && proposal.excedente.ativo ? proposal.excedente : null,
         // Opções de exibição
         includeDishPhotos: proposal.includeDishPhotos !== undefined ? proposal.includeDishPhotos : true
       };
@@ -1110,6 +1113,8 @@ function ProposalBuilderSimple({
         acceptPix: formData.acceptPix,
         // Sinal por PIX (utils/pix-sinal.js): { tipo: 'pct' | 'valor', valor }
         signal: formData.signal && Number(formData.signal.valor) > 0 ? formData.signal : null,
+        // Convidados a mais no dia (utils/excedente.js): a cláusula entra sozinha no contrato
+        excedente: formData.excedente && formData.excedente.ativo ? { ativo: true, tolerancia: Math.max(0, parseInt(formData.excedente.tolerancia, 10) || 0) } : null,
         // Opções de exibição
         includeDishPhotos: formData.includeDishPhotos,
         // Custos guardados NA PROPOSTA (editar depois não depende do evento aberto)
@@ -1656,6 +1661,11 @@ function ProposalBuilderSimple({
     sinal: formData.signal,
     onChange: v => handleChange('signal', v),
     paymentMethod: formData.paymentMethod,
+    total: (() => { try { const c = computeProposal(); return c.finalTotalRounded != null ? c.finalTotalRounded : c.finalTotal; } catch (e) { return 0; } })()
+  }) : null, window.Excedente && window.Excedente.Campo ? /*#__PURE__*/React.createElement(window.Excedente.Campo, {
+    valor: formData.excedente,
+    onChange: v => handleChange('excedente', v),
+    convidados: formData.guests,
     total: (() => { try { const c = computeProposal(); return c.finalTotalRounded != null ? c.finalTotalRounded : c.finalTotal; } catch (e) { return 0; } })()
   }) : null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "block text-sm font-medium text-gray-700 mb-2"

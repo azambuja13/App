@@ -46,7 +46,7 @@ const APP_CONFIG = {
 
     // Versão da aplicação: a mesma da App Store. No app do iPhone, o publicar-ios-1.2.sh grava aqui a
     // versão que está sendo publicada; na web, troque este valor junto com cada versão nova da loja.
-    version: '2.9.9',
+    version: '2.10.0',
 
     // Features disponíveis baseadas no modo
     features: {
@@ -387,7 +387,8 @@ const ConfigHelper = {
                 'proposalLink', // Link rastreado da proposta (avisa quando o cliente abre) - EXCLUSIVO PREMIUM
                 'contracts', // Contrato com assinatura eletrônica - EXCLUSIVO PREMIUM
                 'team', // Equipe: outras pessoas na mesma conta, com perfil - EXCLUSIVO PREMIUM
-                'checklist' // Checklist do evento: separar, carregar e conferir na volta - EXCLUSIVO PREMIUM
+                'checklist', // Checklist do evento: separar, carregar e conferir na volta - EXCLUSIVO PREMIUM
+                'excedente' // Convidados a mais no dia do evento: contagem, assinatura e PIX - EXCLUSIVO PREMIUM
             ]
         };
 
@@ -419,7 +420,8 @@ const ConfigHelper = {
             'proposalLink',
             'contracts',
             'team',
-            'checklist'
+            'checklist',
+            'excedente'
         ];
 
         return allPremiumFeatures.filter(feature => !this.hasFeatureAccess(feature));
